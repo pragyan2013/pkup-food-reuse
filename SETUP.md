@@ -2,6 +2,13 @@
 
 Open `index.html` in a browser to use the customer page. It saves customer profiles and pickup requests in that browser's local storage; no server or email delivery is used.
 
+## Install Pkup as an app
+
+- **Installable web app:** Visit https://pragyan2013.github.io/pkup-food-reuse/ over HTTPS. On supported browsers, open Settings and choose **Install Pkup** when the button appears. On iPhone/iPad, use the browser's Share menu and choose **Add to Home Screen**. The service worker caches the app shell after the first online visit; Google Maps still needs an internet connection.
+- **Android app project:** The Android Studio project is in `android-app/`. Open that folder in Android Studio, install Android SDK Platform 35 if prompted, wait for Gradle sync, then choose **Build > Build App Bundle(s) / APK(s) > Build APK(s)**. The debug APK is written to `app/build/outputs/apk/debug/`.
+- The Android wrapper loads the published website and requires internet access. Its WebView storage is separate from the regular browser and from other devices.
+- Both app formats keep the existing browser-only behavior. They do not add Firebase, shared data, email notifications, or secure admin authentication.
+
 After signing in, use the dashboard shortcuts to start a pickup request. The Pickups page lets you search your request history and filter by status. The chatbot accepts English, Romanized Hindi, and Hindi in Devanagari, and replies in the matching language/script. Its answers are local help text rather than a live support service.
 
 Pickup requests require a contact number. Food provider/location is optional; the customer's saved account location remains the pickup address.

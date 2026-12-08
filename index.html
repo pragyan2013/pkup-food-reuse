@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
   <title>Pkup | Food, put to good use</title>
   <style>
     :root{color-scheme:light;--ink:#1b2b23;--muted:#78847b;--line:#e8ece6;--green:#2f754a;--green-dark:#235d39;--green-light:#eaf4ec;--canvas:#f5f7f2;--white:#fff;--shadow:0 12px 35px rgba(27,43,35,.055)}
@@ -100,7 +105,7 @@
           </div>
         </section>
         <section class="page-view" id="page-pickups"><div class="welcome"><div><div class="eyebrow">Your pickup requests</div><h1>Pickups</h1><p>Submit requests and follow their progress.</p></div><button class="primary" data-open-modal>＋ Request a pickup</button></div><section class="panel simple-panel"><div class="panel-head" style="padding:0 0 14px"><div><h2>Your pickup history</h2><p>Only requests submitted by your account</p></div><div class="pickup-controls"><input class="pickup-search" id="pickup-search" type="search" placeholder="Search pickups…" aria-label="Search pickup history"><select class="pickup-filter" id="pickup-filter" aria-label="Filter by pickup status"><option value="all">All statuses</option><option value="requested">Requested</option><option value="delivered">Delivered to Sabari Hut</option></select><span class="pickup-result-count" id="pickup-result-count" aria-live="polite"></span></div></div><div class="table-wrap"><table class="full-table"><thead><tr><th>PICKUP LOCATION</th><th>CUSTOMER</th><th>FOOD</th><th>QUANTITY</th><th>STATUS</th></tr></thead><tbody id="pickup-table"></tbody></table><p class="empty-state" id="empty-history">No pickup requests yet. Use “Request a pickup” to add your first one.<br><button class="primary" type="button" data-open-modal>Request a pickup</button></p><p class="empty-state" id="empty-filter-results" hidden>No pickups match your search. Try another word or status.</p></div></section></section>
-        <section class="page-view" id="page-settings"><div class="welcome"><div><div class="eyebrow">Your workspace</div><h1>Settings</h1><p>Review pickup and sorting updates for your account.</p></div></div><section class="panel simple-panel"><div class="panel-head" style="padding:0 0 14px"><div><h2>Updates</h2><p>Information about your pickup requests</p></div></div><div style="display:grid;gap:17px"><div><strong>Pickup status</strong><br><span style="color:var(--muted)">Requests are saved in this browser. Delivery confirmation is not connected yet.</span></div><div><strong>Driver notifications</strong><br><span style="color:var(--muted)">Live driver assignment, GPS tracking, push notifications, email, and SMS are not available yet.</span></div><div><strong>Sorting results</strong><br><span style="color:var(--muted)">Sorting results from the warehouse are not yet available through this page.</span></div></div></section></section>
+        <section class="page-view" id="page-settings"><div class="welcome"><div><div class="eyebrow">Your workspace</div><h1>Settings</h1><p>Review pickup and sorting updates for your account.</p></div></div><section class="panel simple-panel"><div class="panel-head" style="padding:0 0 14px"><div><h2>Updates</h2><p>Information about your pickup requests</p></div></div><div style="display:grid;gap:17px"><div><strong>Install Pkup</strong><br><span style="color:var(--muted)">Add Pkup to your device for an app-style experience. On iPhone, use your browser’s Share menu and choose Add to Home Screen.</span><br><button class="admin-action" id="install-app-button" type="button" hidden>Install Pkup</button></div><div><strong>Pickup status</strong><br><span style="color:var(--muted)">Requests are saved in this browser. Delivery confirmation is not connected yet.</span></div><div><strong>Driver notifications</strong><br><span style="color:var(--muted)">Live driver assignment, GPS tracking, push notifications, email, and SMS are not available yet.</span></div><div><strong>Sorting results</strong><br><span style="color:var(--muted)">Sorting results from the warehouse are not yet available through this page.</span></div></div></section></section>
         <section class="page-view" id="page-admin">
           <div class="welcome"><div><div class="eyebrow">Restricted workspace</div><h1>Admin window</h1><p>Manage local customer profiles, pickup requests, and admin access.</p></div></div>
           <div class="admin-warning"><strong>Browser-only prototype:</strong> This email list is not secure authentication. Anyone with access to this browser can alter its saved data or sign in as a locally registered email. Records and admin access are stored only in this browser and are not shared across devices.</div>
@@ -429,6 +434,13 @@
       try{var storedData=loadStoredData();state.accounts=storedData.accounts;state.requests=storedData.requests;state.admins=storedData.admins;if(storedData.activeEmail){state.profile=state.accounts.find(function(account){return account.email===storedData.activeEmail;})||null;if(state.profile){renderCustomer();setLoggedIn(true);}}}catch(storageError){document.getElementById("login-error").textContent=storageError.message;document.getElementById("sign-in-button").disabled=true;}
       setAuthMode("register");
     }());
+    (function(){
+      var installButton=document.getElementById("install-app-button"),installPrompt=null;
+      window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();installPrompt=event;installButton.hidden=false;});
+      installButton.addEventListener("click",function(){if(!installPrompt)return;installPrompt.prompt();installPrompt.userChoice.then(function(choice){if(choice.outcome==="accepted")installButton.hidden=true;installPrompt=null;});});
+      window.addEventListener("appinstalled",function(){installButton.hidden=true;});
+    }());
+    if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").catch(function(error){console.error("Pkup offline support could not be enabled.",error);});});}
   </script>
 </body>
 </html>
